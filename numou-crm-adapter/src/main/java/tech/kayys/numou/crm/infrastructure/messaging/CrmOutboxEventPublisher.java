@@ -17,9 +17,9 @@ import java.util.UUID;
  * {@link EventPublisher} that writes CRM domain events to the transactional
  * outbox instead of talking to a broker directly.
  *
- * <p>Because it runs inside the handler's {@code UnitOfWork}, the aggregate
- * write and the outbox insert commit atomically; a separate relay delivers
- * rows to the broker afterwards (at-least-once).</p>
+ * <p>This is a producer-side persistence adapter only. A separate host/platform
+ * relay is required to claim rows and deliver them to a broker; no delivery
+ * guarantee is implied by a successful outbox insert.</p>
  *
  * <p>Outbox ownership is derived from the same verified tenant scope as CRM
  * repositories. The legacy ambient {@code TenantContext} is intentionally not
