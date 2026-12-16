@@ -5,10 +5,15 @@ import tech.kayys.numou.crm.domain.model.Customer;
 import tech.kayys.numou.crm.infrastructure.persistence.entity.CustomerEntity;
 
 import jakarta.enterprise.context.ApplicationScoped;
+import java.util.Collections;
 import java.util.stream.Collectors;
 
 /**
  * Mapper between Customer domain model and persistence entity.
+ *
+ * <p>Customer-owned contact/address collections must be mapped in both
+ * directions. Omitting either direction silently loses nested customer data
+ * during create, update, or reload operations.</p>
  */
 @ApplicationScoped
 public class CustomerMapper {
@@ -46,6 +51,38 @@ public class CustomerMapper {
         entity.updatedAt = customer.getUpdatedAt();
         entity.version = (long) customer.getVersion();
 
+        entity.contacts = customer.getContacts().stream()
+                .map(contact -> {
+                    CustomerEntity.CustomerContactEntity mapped =
+                            new CustomerEntity.CustomerContactEntity();
+                    mapped.id = contact.getId();
+                    mapped.firstName = contact.getFirstName();
+                    mapped.lastName = contact.getLastName();
+                    mapped.email = contact.getEmail();
+                    mapped.phone = contact.getPhone();
+                    mapped.jobTitle = contact.getJobTitle();
+                    mapped.department = contact.getDepartment();
+                    mapped.primary = contact.isPrimary();
+                    mapped.active = contact.isActive();
+                    return mapped;
+                })
+                .collect(Collectors.toList());
+
+        entity.addresses = customer.getAddresses().stream()
+                .map(address -> {
+                    CustomerEntity.CustomerAddressEntity mapped =
+                            new CustomerEntity.CustomerAddressEntity();
+                    mapped.id = address.getId();
+                    mapped.type = address.getType();
+                    mapped.address = address.getAddress();
+                    mapped.city = address.getCity();
+                    mapped.state = address.getState();
+                    mapped.postalCode = address.getPostalCode();
+                    mapped.country = address.getCountry();
+                    return mapped;
+                })
+                .collect(Collectors.toList());
+
         return entity;
     }
 
@@ -78,6 +115,32 @@ public class CustomerMapper {
         customer.setCreatedAt(entity.createdAt);
         customer.setUpdatedAt(entity.updatedAt);
         customer.setVersion(entity.version != null ? entity.version.intValue() : 0);
+
+        customer.setContacts((entity.contacts == null ? Collections.<CustomerEntity.CustomerContactEntity>emptyList() : entity.contacts)
+                .stream()
+                .map(contact -> new Customer.CustomerContact(
+                        contact.id,
+                        contact.firstName,
+                        contact.lastName,
+                        contact.email,
+                        contact.phone,
+                        contact.jobTitle,
+                        contact.department,
+                        contact.primary,
+                        contact.active))
+                .collect(Collectors.toList()));
+
+        customer.setAddresses((entity.addresses == null ? Collections.<CustomerEntity.CustomerAddressEntity>emptyList() : entity.addresses)
+                .stream()
+                .map(address -> new Customer.CustomerAddress(
+                        address.id,
+                        address.type,
+                        address.address,
+                        address.city,
+                        address.state,
+                        address.postalCode,
+                        address.country))
+                .collect(Collectors.toList()));
 
         return customer;
     }
