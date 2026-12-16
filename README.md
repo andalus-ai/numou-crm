@@ -9,6 +9,7 @@ Numou CRM is the CRM bounded context for tenant-scoped customer relationships, l
 - [Baseline audit findings](docs/architecture/audit-findings.md)
 - [Tenant isolation contract](docs/tenant-isolation-m1-contract.md)
 - [Tenant isolation preflight](db/preflight/README.md)
+- [Outbox delivery contract](docs/operations/outbox-delivery-contract.md)
 - [Agent engineering guidance](AGENTS.md)
 
 ## Maven modules
