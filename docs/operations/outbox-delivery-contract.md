@@ -8,8 +8,15 @@ Status: producer persistence is implemented; broker delivery is not implemented 
 - Non-empty batches require the verified CRM `TenantScopeProvider`; tenant ownership is not accepted from event payloads.
 - The outbox row is written through the publisher's persistence operation. Atomicity with the aggregate mutation depends on the caller invoking it inside the same reactive transaction/UnitOfWork; this must be verified by an adapter integration test.
 - The repository currently contains no outbox polling/claiming relay, broker producer adapter, retry scheduler, dead-letter handling, or delivery acknowledgement implementation. Persisting an outbox row is not proof that an event is delivered.
+- Representative CRM event records expose stable `eventId` values, but the current publisher creates a separate random persistence ID and serializes the event with Java `toString()`. The current storage therefore does not yet provide a durable, versioned event envelope.
 
 Do not advertise end-to-end at-least-once delivery until a relay and its integration tests exist.
+
+## Platform integration decision
+
+See [CRM Outbox Platform Integration ADR](../architecture/outbox-platform-integration.md).
+
+Numou Queue contains a mature lease/retry/dead-letter implementation, but it owns Queue's schema and audit model. CRM must not depend on Queue's application or PostgreSQL adapter, nor copy that implementation. A transport-neutral shared outbox contract in the platform layer is the intended integration point. Until it exists, CRM remains a producer-only outbox writer.
 
 ## Database support
 
