@@ -1,6 +1,6 @@
 # CRM Tenant Isolation: M1 Implementation Contract
 
-Status: implementation contract; not evidence that tenant isolation is already enforced.
+Status: implementation contract; repository-level protections are present, but full deployment isolation is not yet proven by runtime integration tests.
 
 ## Goal
 
@@ -18,27 +18,27 @@ The host must provide a trusted tenant-scope port backed by its authenticated re
 
 ## Application boundary
 
-Introduce a small CRM application port/value for required tenant scope. It should expose the verified tenant ID and have no public constructor/factory that accepts untrusted HTTP input. Resolve the scope at entry boundaries and pass it to tenant-owned repository operations. For scheduled jobs, consumers, and outbox processing, require an explicit verified tenant envelope.
+The CRM application layer exposes a required tenant-scope port/value. The adapter implementation resolves scope only from the shared request context after its verified-tenant marker is set; it rejects missing, blank, and malformed tenant IDs. Non-HTTP callers need a separate adapter backed by a validated job/message tenant envelope.
 
 Avoid relying only on ambient global state: it can leak between pooled threads, is hard to test, and does not naturally propagate to asynchronous work. If existing foundation context is used, always clear it in finally and test concurrent requests.
 
 ## Persistence rules
 
-Tenant ownership must be applied consistently to accounts and parent-account references; customers, contacts, and addresses; leads and lead activities; opportunities and opportunity activities; referrals; territories and territory assignments; outbox rows and any other CRM-owned async records.
+Tenant ownership applies to accounts, customers, leads, opportunities, referrals, territories, territory assignments, and CRM outbox rows. Lead and opportunity activity element collections inherit ownership through their tenant-scoped parent.
 
-Every tenant-owned operation must be scoped: lookup by ID, existence checks, list/search, counts, pagination, update, delete, and save/upsert. A caller must not be able to supply a record ID from another tenant and mutate it. Prefer repository methods that require a tenant argument or a required scope object over optional predicates.
+Repository adapters currently resolve tenant scope and include tenant predicates for aggregate reads, existence checks, list/search/count, update, and delete. Save paths stamp tenant ownership from the verified scope and validate relevant parent/relationship ownership. These source-level protections still require real database/runtime tests.
 
-Relationship checks must verify that both sides belong to the same tenant. Database constraints/indexes should reinforce these invariants where supported; application checks alone are not sufficient for all race conditions.
+V15 adds composite tenant-aware foreign keys for account hierarchy, opportunity/customer, referral targets, territory hierarchy, and territory assignments. They are declared NOT VALID to preserve historical rows while enforcing new/updated writes. Existing NULL-owned legacy rows remain inaccessible to tenant-filtered repository operations until reconciled.
 
 ## Migration and legacy data
 
-Do not assign all existing records to one invented default tenant. The initial migration must be staged:
+Do not assign all existing records to one invented default tenant. The migration process must remain staged:
 
-1. Add a migration preflight/report that counts records by table and identifies records without a verified ownership mapping.
+1. Use the preflight/report to count records by table and identify records without a verified ownership mapping.
 2. Establish the source of truth for tenant ownership. Existing participant_id or actor fields must not be treated as tenant IDs unless the domain contract explicitly confirms that equivalence.
 3. Backfill only from a verified mapping, with an auditable mapping artifact and deterministic reruns.
 4. Keep unresolved records quarantined or block tenant-required activation until reconciliation is complete.
-5. Add non-null constraints, tenant-aware uniqueness, and composite indexes only after the preflight is clean.
+5. Add non-null constraints and tenant-aware uniqueness only after the preflight is clean.
 6. Provide rollback/restore instructions and verify the migration against a copy of representative legacy data.
 
 Do not use IF NOT EXISTS as a substitute for validating an already-deployed schema.
@@ -49,6 +49,10 @@ Review current global indexes such as customer number uniqueness. Decide whether
 
 All child rows must be reachable only through a parent in the same tenant. Where child tables lack their own stable ID, preserve existing persistence semantics while adding safe parent/tenant constraints rather than introducing unrelated API changes.
 
+## Outbox boundary
+
+The CRM adapter currently writes tenant-attributed outbox rows using the verified tenant scope. This repository does not contain a delivery relay or broker publisher. See [Outbox Delivery Contract](docs/operations/outbox-delivery-contract.md). Do not infer end-to-end delivery guarantees from successful outbox persistence.
+
 ## Acceptance tests
 
 At minimum, integration tests must seed two tenants and verify:
@@ -56,30 +60,25 @@ At minimum, integration tests must seed two tenants and verify:
 - tenant A cannot read tenant B records by direct ID;
 - tenant A cannot update/delete tenant B records;
 - list/search/count/pagination only return tenant A data;
-- cross-tenant parent, child, and relationship IDs are rejected;
+- cross-tenant parent, child, and relationship IDs are rejected by both application checks and database constraints;
 - uniqueness is enforced according to the documented tenant policy;
 - activities and outbox processing cannot cross tenant boundaries;
 - tenant context is cleared between reused worker threads;
 - standalone and embedded compositions both provide verified scope;
 - legacy migration preflight blocks unresolved ownership rather than silently assigning it.
 
-Tests should exercise the real adapter/runtime and database behavior, not only mock repositories.
+Tests should exercise the real adapter/runtime and PostgreSQL behavior, not only mocked repositories.
 
-## Delivery sequence
+## Current verified gaps
 
-1. Confirm security wiring and tenant source of truth in standalone and embedded runtimes.
-2. Implement the required tenant-scope contract and tenant-aware repository API.
-3. Apply it across all CRM aggregates and child records.
-4. Add migration preflight/backfill/constraints with verified ownership mapping.
-5. Add adapter integration tests and run the CRM Maven reactor plus relevant integration/CI suites.
-6. Open one milestone-sized draft PR with migration notes, test results, and known deployment prerequisites.
-
-## Current verified gap
-
-The source audit found unscoped ID-based reads/existence checks/deletes across account, customer, lead, opportunity, referral, territory, and territory-assignment repository adapters. Existing migrations for the primary CRM tables do not declare tenant ownership consistently. The shared security filter exists in the repository, but the standalone CRM adapter's inspected dependency/configuration does not establish that it is installed and active. These findings require runtime verification; they are not a claim that every deployed host is exposed.
+- Source inspection confirms tenant predicates and verified-scope resolution in the current repository adapters; this is not equivalent to proving the deployed security integration is active.
+- V15 relationship constraints are NOT VALID pending historical reconciliation; the constraints' validation status and legacy violations need operational verification.
+- Outbox producer persistence exists, but this repository has no relay/claim/ack/retry implementation or broker integration test.
+- The CRM Maven reactor and real PostgreSQL two-tenant integration suite have not been demonstrated as passing in this workstream.
+- The shared Quarkus 4 upgrade remains dependent on the shared Numou parent/BOM; CRM must not introduce a local Quarkus version override.
 
 ## Explicit non-goals
 
 - Do not make CRM the canonical owner of party identity or contact verification; use Ecosystem references where their tenant contract is established.
 - Do not trust request-provided tenant IDs.
-- Do not claim production readiness until migration, integration tests, and runtime security configuration are verified.
+- Do not claim production readiness until migration validation, integration tests, runtime security configuration, and asynchronous delivery ownership are verified.
