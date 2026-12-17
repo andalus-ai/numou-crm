@@ -30,6 +30,9 @@ jobs:
           path: core
           fetch-depth: 1
 
+      - name: Expose shared parent at the sibling path expected by CRM
+        run: ln -s "$GITHUB_WORKSPACE/core" "$GITHUB_WORKSPACE/../core"
+
       - name: Set up Java 21 and GitHub Packages credentials
         uses: actions/setup-java@v5
         with:
