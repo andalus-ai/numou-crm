@@ -50,17 +50,7 @@ jobs:
       - name: Install shared Numou Core modules
         run: >
           mvn -B -ntp -f core/core/pom.xml
-          -pl parent,bom,
-          foundation/numou-foundation-kernel,
-          foundation/numou-foundation-domain,
-          foundation/numou-foundation-application,
-          foundation/numou-foundation-testing,
-          foundation/numou-foundation-adapter,
-          ecosystem/ecosystem-domain,
-          ecosystem/ecosystem-application,
-          event/event-domain,
-          reliability/reliability-api,
-          reliability/reliability-spi
+          -pl "parent,bom,foundation/numou-foundation-kernel,foundation/numou-foundation-domain,foundation/numou-foundation-application,foundation/numou-foundation-testing,foundation/numou-foundation-adapter,ecosystem/ecosystem-domain,ecosystem/ecosystem-application,event/event-domain,reliability/reliability-api,reliability/reliability-spi"
           -am -DskipTests install
 
       - name: Install Numou Identity domain
