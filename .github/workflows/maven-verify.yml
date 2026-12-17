@@ -54,10 +54,12 @@ jobs:
           -am -DskipTests install
 
       - name: Install Numou Identity domain
+        # Bootstrap only the upstream artifact; CRM verification runs its own tests below.
+        # The extracted Identity repository currently has a separate failing testCompile case.
         run: >
           mvn -B -ntp -f identity/pom.xml
           -pl numou-identity-domain -am
-          -DskipTests install
+          -Dmaven.test.skip=true install
 
       - name: Verify CRM reactor
         run: mvn -B -ntp -Dmaven.wagon.http.retryHandler.count=5 -f pom.xml verify
