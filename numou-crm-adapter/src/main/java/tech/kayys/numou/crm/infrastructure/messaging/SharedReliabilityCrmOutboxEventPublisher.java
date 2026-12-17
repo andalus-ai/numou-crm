@@ -5,6 +5,7 @@ import io.smallrye.mutiny.Uni;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import tech.kayys.numou.crm.application.tenant.TenantScopeProvider;
+import tech.kayys.numou.event.domain.BusinessEvent;
 import tech.kayys.numou.event.domain.EventEnvelope;
 import tech.kayys.numou.foundation.domain.event.DomainEvent;
 import tech.kayys.numou.reliability.outbox.OutboxEntry;
@@ -42,7 +43,7 @@ public class SharedReliabilityCrmOutboxEventPublisher implements tech.kayys.numo
         UUID tenantId = tenantScopeProvider.requireTenantScope().tenantId().value();
         List<OutboxEntry> entries = new ArrayList<>(events.size());
         for (DomainEvent event : events) {
-            EventEnvelope<?> envelope = CrmBusinessEventMapper.toEnvelope(event, tenantId);
+            EventEnvelope<? extends BusinessEvent> envelope = CrmBusinessEventMapper.toEnvelope(event, tenantId);
             entries.add(OutboxEntry.pending(envelope));
         }
         // Core Reliability uses the active reactive Panache session, allowing this append
