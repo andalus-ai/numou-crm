@@ -67,7 +67,14 @@ CRM remains a producer-side local outbox writer until dependency, event-contract
 
 The adapter implementation is now available behind the build-time setting
 `numou.crm.outbox.provider=reliability`. The existing CRM-local publisher remains
-the default fallback when the setting is absent. The shared adapter:
+the default fallback when the setting is absent. The CRM adapter intentionally depends on the Reliability SPI, not the PostgreSQL/Kafka
+implementation. A host that enables this provider must compose the compatible
+`numou-reliability-adapter` (or another `OutboxStorePort` implementation) and
+supply its required database migrations and configuration. Without that host
+composition, the provider must remain disabled; CRM does not silently create a
+local substitute or start a broker worker.
+
+The shared adapter:
 
 - derives tenant UUID from the verified `TenantScopeProvider` once per batch;
 - maps only the explicitly allowlisted `ReferralCreated` and
