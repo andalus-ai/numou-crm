@@ -30,6 +30,13 @@ jobs:
           path: core
           fetch-depth: 1
 
+      - name: Checkout Numou Identity domain
+        uses: actions/checkout@v4
+        with:
+          repository: andalus-ai/numou-identity
+          path: identity
+          fetch-depth: 1
+
       - name: Set up Java 21 and GitHub Packages credentials
         uses: actions/setup-java@v5
         with:
@@ -39,6 +46,18 @@ jobs:
           server-id: github
           server-username: GITHUB_ACTOR
           server-password: GITHUB_TOKEN
+
+      - name: Install shared Numou Core modules
+        run: >
+          mvn -B -ntp -f core/core/pom.xml
+          -pl parent,bom,foundation,ecosystem,reliability -am
+          -DskipTests install
+
+      - name: Install Numou Identity domain
+        run: >
+          mvn -B -ntp -f identity/pom.xml
+          -pl numou-identity-domain -am
+          -DskipTests install
 
       - name: Verify CRM reactor
         run: mvn -B -ntp -Dmaven.wagon.http.retryHandler.count=5 -f pom.xml verify
