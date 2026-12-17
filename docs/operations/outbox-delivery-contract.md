@@ -62,3 +62,38 @@ The CRM `tenant_id` remains nullable and string-typed for historical compatibili
 ## Activation boundary
 
 CRM remains a producer-side local outbox writer until dependency, event-contract, tenant claim, transaction and runtime gates pass. Keep the legacy reader/reconciliation path during migration. Do not add a local CRM relay or implicit broker worker as a substitute for Core Reliability.
+
+## Optional shared Reliability producer adapter (M4)
+
+The adapter implementation is now available behind the build-time setting
+`numou.crm.outbox.provider=reliability`. The existing CRM-local publisher remains
+the default fallback when the setting is absent. The CRM adapter intentionally depends on the Reliability SPI, not the PostgreSQL/Kafka
+implementation. A host that enables this provider must compose the compatible
+`numou-reliability-adapter` (or another `OutboxStorePort` implementation) and
+supply its required database migrations and configuration. Without that host
+composition, the provider must remain disabled; CRM does not silently create a
+local substitute or start a broker worker.
+
+The shared adapter:
+
+- derives tenant UUID from the verified `TenantScopeProvider` once per batch;
+- maps only the explicitly allowlisted `ReferralCreated` and
+  `AccountRelationshipCreated` events to versioned `BusinessEvent` contracts;
+- preserves the source event UUID in `EventMetadata.eventId` and the original
+  occurrence instant in both payload and metadata;
+- rejects any CRM domain event that is not on the allowlist;
+- appends through the platform `OutboxStorePort`, without starting a relay or
+  introducing a CRM-owned broker integration.
+
+The event contracts currently use version `1.0`. Correlation, causation, actor,
+participant and trace metadata remain null because the current CRM publisher
+contract does not provide trusted values for them; the adapter does not fabricate
+these fields.
+
+**Do not enable this setting in production yet.** The adapter and mapping tests
+do not prove that the shared Reliability artifact is resolvable in every CRM
+build, that the active reactive transaction is shared by CRM aggregate writes
+and the Core outbox append, or that the chosen relay deployment is authorized.
+Those remain explicit activation gates. The shared relay remains independently
+disabled by default and must be configured using the platform's approved tenant
+or privileged-global mode.

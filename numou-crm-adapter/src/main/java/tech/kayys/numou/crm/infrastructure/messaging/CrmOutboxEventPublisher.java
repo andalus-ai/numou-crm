@@ -1,6 +1,7 @@
 package tech.kayys.numou.crm.infrastructure.messaging;
 
 import io.smallrye.mutiny.Uni;
+import io.quarkus.arc.DefaultBean;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import tech.kayys.numou.crm.application.tenant.TenantScopeProvider;
@@ -27,6 +28,7 @@ import java.util.UUID;
  * security layer's verified request context.</p>
  */
 @ApplicationScoped
+@DefaultBean
 public class CrmOutboxEventPublisher implements EventPublisher {
 
     private final TenantScopeProvider tenantScopeProvider;

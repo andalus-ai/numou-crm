@@ -1,0 +1,67 @@
+name: Maven verification
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: read
+
+concurrency:
+  group: maven-verify-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Maven reactor verify (Java 21)
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # CRM's shared numou-framework parent lives in the sibling Numou Core checkout.
+      - name: Checkout Numou Core parent and shared modules
+        uses: actions/checkout@v4
+        with:
+          repository: andalus-ai/numu
+          path: core
+          fetch-depth: 1
+
+      - name: Checkout Numou Identity domain
+        uses: actions/checkout@v4
+        with:
+          repository: andalus-ai/numou-identity
+          path: identity
+          fetch-depth: 1
+
+      - name: Set up Java 21 and GitHub Packages credentials
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          server-id: github
+          server-username: GITHUB_ACTOR
+          server-password: GITHUB_TOKEN
+
+      - name: Install shared Numou Core modules
+        run: >
+          mvn -B -ntp -f core/core/pom.xml
+          -pl "parent,bom,foundation/numou-foundation-kernel,foundation/numou-foundation-domain,foundation/numou-foundation-application,foundation/numou-foundation-testing,foundation/numou-foundation-adapter,ecosystem/ecosystem-domain,ecosystem/ecosystem-application,event/event-domain,reliability/reliability-api,reliability/reliability-spi"
+          -am -DskipTests install
+
+      - name: Install Numou Identity domain
+        # Bootstrap only the upstream artifact; CRM verification runs its own tests below.
+        # The extracted Identity repository currently has a separate failing testCompile case.
+        run: >
+          mvn -B -ntp -f identity/pom.xml
+          -pl numou-identity-domain -am
+          -Dmaven.test.skip=true install
+
+      - name: Verify CRM reactor
+        run: mvn -B -ntp -Dmaven.wagon.http.retryHandler.count=5 -f pom.xml verify
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

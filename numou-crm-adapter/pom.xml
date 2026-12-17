@@ -29,6 +29,12 @@
             <artifactId>numou-foundation-adapter</artifactId>
             <version>${project.version}</version>
         </dependency>
+        <!-- Shared platform outbox contract; delivery implementation remains platform-owned. -->
+        <dependency>
+            <groupId>tech.kayys.numou</groupId>
+            <artifactId>numou-reliability-spi</artifactId>
+            <version>${project.version}</version>
+        </dependency>
         <dependency>
             <groupId>io.quarkus</groupId>
             <artifactId>quarkus-rest</artifactId>
