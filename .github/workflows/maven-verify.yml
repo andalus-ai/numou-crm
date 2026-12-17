@@ -22,6 +22,14 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      # CRM's shared numou-framework parent lives in the sibling Numou Core checkout.
+      - name: Checkout Numou Core parent and shared modules
+        uses: actions/checkout@v4
+        with:
+          repository: andalus-ai/numu
+          path: core
+          fetch-depth: 1
+
       - name: Set up Java 21 and GitHub Packages credentials
         uses: actions/setup-java@v5
         with:
