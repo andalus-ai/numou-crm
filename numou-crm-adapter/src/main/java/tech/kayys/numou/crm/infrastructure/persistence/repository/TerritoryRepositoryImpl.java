@@ -44,8 +44,7 @@ public class TerritoryRepositoryImpl implements TerritoryRepository {
         mapped.tenantId = tenant;
 
         return Panache.withTransaction(() -> validateParent(mapped.parentTerritoryId, mapped.id, tenant)
-                .flatMap(ignored -> TerritoryEntity.<TerritoryEntity>find(
-                        "id = ?1 and tenantId = ?2", mapped.id, tenant).firstResult())
+                .flatMap(ignored -> findExisting(mapped.id, tenant))
                 .flatMap(existing -> {
                     if (existing == null) {
                         return mapped.<TerritoryEntity>persist().map(saved -> territory);
@@ -63,6 +62,11 @@ public class TerritoryRepositoryImpl implements TerritoryRepository {
                     return saved;
                 })
                 .subscribe().asCompletionStage();
+    }
+
+    private Uni<TerritoryEntity> findExisting(UUID territoryId, UUID tenant) {
+        return TerritoryEntity.<TerritoryEntity>find(
+                "id = ?1 and tenantId = ?2", territoryId, tenant).firstResult();
     }
 
     private Uni<Void> validateParent(UUID parentId, UUID territoryId, UUID tenant) {
