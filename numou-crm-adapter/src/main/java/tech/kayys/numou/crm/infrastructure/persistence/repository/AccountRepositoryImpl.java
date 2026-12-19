@@ -47,8 +47,7 @@ public class AccountRepositoryImpl implements AccountRepository {
         mapped.tenantId = tenant;
 
         return Panache.withTransaction(() -> validateParent(mapped.parentAccountId, tenant)
-                .flatMap(ignored -> AccountEntity.<AccountEntity>find(
-                        "id = ?1 and tenantId = ?2", mapped.id, tenant).firstResult())
+                .flatMap(ignored -> findExisting(mapped.id, tenant))
                 .flatMap(existing -> {
                     if (existing == null) {
                         // A foreign-tenant ID can only collide with the global PK;
@@ -74,6 +73,10 @@ public class AccountRepositoryImpl implements AccountRepository {
                         ? Uni.createFrom().voidItem()
                         : Uni.createFrom().failure(new SecurityException(
                                 "Parent account does not belong to the verified tenant")));
+    }
+
+    private Uni<AccountEntity> findExisting(UUID accountId, UUID tenant) {
+        return AccountEntity.<AccountEntity>find("id = ?1 and tenantId = ?2", accountId, tenant).firstResult();
     }
 
     private static void copyFields(AccountEntity source, AccountEntity target) {
