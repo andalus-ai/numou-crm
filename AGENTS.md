@@ -45,6 +45,7 @@ This repository owns CRM-specific customer relationships and revenue-development
 - Include two-tenant tests for direct-ID access, search/list/count, update/delete, and cross-tenant relationships.
 - Test nested/child data round-trips through persistence.
 - Test idempotency and duplicate event delivery where events are involved.
+- For shared Reliability outbox integration, run PostgreSQL-backed commit/rollback tests proving aggregate writes and `OutboxStorePort.append` share one reactive session; test duplicate event IDs and verified tenant metadata. Keep the shared provider disabled in production until the host composition passes the same gate.
 - Run the affected Maven module tests and the repository reactor; report commands and actual results. Never claim tests passed unless they were executed.
 
 ## Dependency and version policy
