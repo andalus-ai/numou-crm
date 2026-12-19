@@ -47,8 +47,7 @@ public class TerritoryAssignmentRepositoryImpl implements TerritoryAssignmentRep
         mapped.tenantId = tenant;
 
         return Panache.withTransaction(() -> validateReferences(mapped, tenant)
-                .flatMap(ignored -> TerritoryAssignmentEntity.<TerritoryAssignmentEntity>find(
-                        "id = ?1 and tenantId = ?2", mapped.id, tenant).firstResult())
+                .flatMap(ignored -> findExisting(mapped.id, tenant))
                 .flatMap(existing -> {
                     if (existing == null) {
                         return mapped.<TerritoryAssignmentEntity>persist().map(saved -> assignment);
@@ -72,6 +71,11 @@ public class TerritoryAssignmentRepositoryImpl implements TerritoryAssignmentRep
                     return saved;
                 })
                 .subscribe().asCompletionStage();
+    }
+
+    private Uni<TerritoryAssignmentEntity> findExisting(UUID assignmentId, UUID tenant) {
+        return TerritoryAssignmentEntity.<TerritoryAssignmentEntity>find(
+                "id = ?1 and tenantId = ?2", assignmentId, tenant).firstResult();
     }
 
     private Uni<Void> validateReferences(TerritoryAssignmentEntity assignment, UUID tenant) {
