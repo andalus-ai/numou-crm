@@ -51,8 +51,7 @@ public class ReferralRepositoryImpl implements ReferralRepository {
         mapped.tenantId = tenant;
 
         return Panache.withTransaction(() -> validateReferences(mapped, tenant)
-                .flatMap(ignored -> ReferralEntity.<ReferralEntity>find(
-                        "id = ?1 and tenantId = ?2", mapped.id, tenant).firstResult())
+                .flatMap(ignored -> findExisting(mapped.id, tenant))
                 .flatMap(existing -> {
                     if (existing == null) {
                         // A foreign-tenant ID can only collide with the global PK;
@@ -71,6 +70,10 @@ public class ReferralRepositoryImpl implements ReferralRepository {
                     return saved;
                 }))
                 .subscribe().asCompletionStage();
+    }
+
+    private Uni<ReferralEntity> findExisting(UUID referralId, UUID tenant) {
+        return ReferralEntity.<ReferralEntity>find("id = ?1 and tenantId = ?2", referralId, tenant).firstResult();
     }
 
     private Uni<Void> validateReferences(ReferralEntity referral, UUID tenant) {
