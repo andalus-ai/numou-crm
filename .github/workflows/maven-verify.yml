@@ -18,6 +18,23 @@ jobs:
   verify:
     name: Maven reactor verify (Java 21)
     runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: numou_crm
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d numou_crm"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      QUARKUS_DATASOURCE_USERNAME: postgres
+      QUARKUS_DATASOURCE_PASSWORD: postgres
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -50,7 +67,7 @@ jobs:
       - name: Install shared Numou Core modules
         run: >
           mvn -B -ntp -f core/core/pom.xml
-          -pl "parent,bom,foundation/numou-foundation-kernel,foundation/numou-foundation-domain,foundation/numou-foundation-application,foundation/numou-foundation-testing,foundation/numou-foundation-adapter,ecosystem/ecosystem-domain,ecosystem/ecosystem-application,event/event-domain,reliability/reliability-api,reliability/reliability-spi"
+          -pl "parent,bom,foundation/numou-foundation-kernel,foundation/numou-foundation-domain,foundation/numou-foundation-application,foundation/numou-foundation-testing,foundation/numou-foundation-adapter,ecosystem/ecosystem-domain,ecosystem/ecosystem-application,event/event-domain,reliability/reliability-api,reliability/reliability-spi,reliability/reliability-adapter"
           -am -DskipTests install
 
       - name: Install Numou Identity domain

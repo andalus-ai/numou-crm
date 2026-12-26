@@ -38,27 +38,32 @@ public final class AssociateCustomerWithPartyHandler {
                     if (customer.isEmpty()) {
                         return Uni.createFrom().failure(new IllegalArgumentException("Customer not found"));
                     }
-                    return partyLookupPort.findParty(command.partyId())
-                            .onItem().transformToUni(party -> {
-                                if (party.isEmpty()) {
-                                    return Uni.createFrom().failure(new IllegalArgumentException("Party not found"));
+                    return Uni.createFrom().completionStage(
+                                    associationRepository.findByCustomerId(command.customerId()))
+                            .onItem().transformToUni(existing -> {
+                                if (existing.isPresent()) {
+                                    if (existing.get().partyId().equals(command.partyId())) {
+                                        // An idempotent replay remains successful even if the
+                                        // canonical Party was deactivated after the original link.
+                                        return Uni.createFrom().item(existing.get());
+                                    }
+                                    return Uni.createFrom().failure(new IllegalStateException(
+                                            "Customer is already associated with a different Party"));
                                 }
-                                Party canonicalParty = party.get();
-                                if (!canonicalParty.isActive()) {
-                                    return Uni.createFrom().failure(new IllegalArgumentException("Party is inactive"));
-                                }
-                                return Uni.createFrom().completionStage(
-                                                associationRepository.findByCustomerId(command.customerId()))
-                                        .onItem().transformToUni(existing -> {
-                                            if (existing.isPresent()) {
-                                                if (existing.get().partyId().equals(command.partyId())) {
-                                                    return Uni.createFrom().item(existing.get());
-                                                }
-                                                return Uni.createFrom().failure(new IllegalStateException(
-                                                        "Customer is already associated with a different Party"));
+                                return partyLookupPort.findParty(command.partyId())
+                                        .onItem().transformToUni(party -> {
+                                            if (party.isEmpty()) {
+                                                return Uni.createFrom().failure(
+                                                        new IllegalArgumentException("Party not found"));
+                                            }
+                                            Party canonicalParty = party.get();
+                                            if (!canonicalParty.isActive()) {
+                                                return Uni.createFrom().failure(
+                                                        new IllegalArgumentException("Party is inactive"));
                                             }
                                             CustomerPartyAssociation association =
-                                                    CustomerPartyAssociation.associate(command.customerId(), command.partyId());
+                                                    CustomerPartyAssociation.associate(
+                                                            command.customerId(), command.partyId());
                                             return Uni.createFrom().completionStage(
                                                     associationRepository.save(association));
                                         });

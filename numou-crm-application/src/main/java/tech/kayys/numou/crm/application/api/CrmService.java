@@ -3,6 +3,7 @@ package tech.kayys.numou.crm.application.api;
 import tech.kayys.numou.crm.application.api.command.*;
 import tech.kayys.numou.crm.application.api.query.*;
 import tech.kayys.numou.crm.domain.identifier.*;
+import tech.kayys.numou.crm.domain.model.CustomerPartyAssociation;
 import tech.kayys.numou.crm.domain.referral.ReferralId;
 import tech.kayys.numou.crm.domain.territory.TerritoryId;
 import tech.kayys.numou.crm.domain.territory.TerritoryAssignmentId;
@@ -26,6 +27,7 @@ public interface CrmService {
     CompletionStage<Void> updateCustomer(UpdateCustomerCommand command);
     CompletionStage<Void> addCustomerContact(AddCustomerContactCommand command);
     CompletionStage<List<CustomerView>> searchCustomers(SearchCustomersQuery query);
+    CompletionStage<CustomerPartyAssociation> associateCustomerWithParty(AssociateCustomerWithPartyCommand command);
 
     // Opportunities
     CompletionStage<OpportunityId> createOpportunity(CreateOpportunityCommand command);

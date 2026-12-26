@@ -83,3 +83,8 @@ Each milestone should include:
 ## Customer domain audit
 
 - [M7 Customer Domain and Party Association Source Audit](customer-domain-audit-m7.md) records the verified source-level gaps in Party association wiring, lead conversion atomicity/idempotency, Customer aggregate mutation, and repository ownership semantics. It separates findings from runtime proof and defines the next implementation sequence.
+
+
+## Customer–Party association
+
+- [M8 implementation record](customer-party-association-m8.md) documents the tenant-safe persistence model, explicit cardinality, service/API wiring, and the fail-closed host integration requirement for Ecosystem Party lookup.

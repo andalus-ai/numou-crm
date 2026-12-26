@@ -105,3 +105,8 @@ Every migration must be deterministic, rerunnable where feasible, observable, an
 ## Non-goals
 
 This contract does not move Party ownership into CRM, create a CRM-owned marketing automation engine, add loyalty/support/contract management, introduce a new event relay, or split the existing three Maven modules. Those capabilities belong to their existing or dedicated Numou bounded contexts.
+
+
+## Association implementation note (M8)
+
+The implemented persistence contract allows one Party to have multiple CRM Customer relationships, including within the same tenant, while each Customer has at most one Party association per tenant. Tenant/customer uniqueness is enforced in PostgreSQL; Party lookup is delegated to the Ecosystem `PartyLookupPort`. See [M8 implementation and deployment requirements](customer-party-association-m8.md), including the fail-closed behavior when a host has not installed an Ecosystem lookup provider.
