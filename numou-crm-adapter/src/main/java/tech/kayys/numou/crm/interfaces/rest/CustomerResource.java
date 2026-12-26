@@ -5,12 +5,14 @@ import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 import tech.kayys.numou.crm.application.api.CrmService;
 import tech.kayys.numou.crm.application.api.command.AddCustomerContactCommand;
+import tech.kayys.numou.crm.application.api.command.AssociateCustomerWithPartyCommand;
 import tech.kayys.numou.crm.application.api.command.CreateCustomerCommand;
 import tech.kayys.numou.crm.application.api.command.UpdateCustomerCommand;
 import tech.kayys.numou.crm.application.api.query.CustomerView;
 import tech.kayys.numou.crm.application.api.query.GetCustomerQuery;
 import tech.kayys.numou.crm.application.api.query.SearchCustomersQuery;
 import tech.kayys.numou.crm.domain.identifier.CustomerId;
+import tech.kayys.numou.ecosystem.domain.party.PartyId;
 
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
@@ -176,6 +178,48 @@ public class CustomerResource {
             });
     }
 
+    @PUT
+    @Path("/{id}/party")
+    @Operation(summary = "Associate a customer relationship with a canonical Ecosystem Party")
+    @APIResponse(responseCode = "200", description = "Customer-Party association created or already present")
+    @APIResponse(responseCode = "400", description = "Invalid Party identifier")
+    @APIResponse(responseCode = "404", description = "Customer or Party not found")
+    @APIResponse(responseCode = "409", description = "Customer is already linked to another Party")
+    @APIResponse(responseCode = "503", description = "Ecosystem Party lookup is not configured")
+    public CompletionStage<Response> associateParty(
+            @PathParam("id") UUID id,
+            @Valid AssociatePartyRequest request) {
+        final PartyId partyId;
+        try {
+            partyId = PartyId.of(UUID.fromString(request.getPartyId()));
+        } catch (RuntimeException invalidId) {
+            return java.util.concurrent.CompletableFuture.completedFuture(
+                    Response.status(Response.Status.BAD_REQUEST).entity("A valid partyId is required").build());
+        }
+
+        return crmService.associateCustomerWithParty(new AssociateCustomerWithPartyCommand(
+                        CustomerId.of(id), partyId))
+                .thenApply(association -> Response.ok(new AssociatePartyResponse(
+                        association.customerId().getValue(),
+                        association.partyId().value(),
+                        association.associatedAt())).build())
+                .exceptionally(throwable -> {
+                    Throwable cause = throwable.getCause() == null ? throwable : throwable.getCause();
+                    if (cause instanceof IllegalStateException
+                            && cause.getMessage() != null
+                            && cause.getMessage().contains("not configured")) {
+                        return Response.status(Response.Status.SERVICE_UNAVAILABLE).build();
+                    }
+                    if (cause instanceof IllegalStateException) {
+                        return Response.status(Response.Status.CONFLICT).build();
+                    }
+                    if (cause instanceof SecurityException || cause instanceof IllegalArgumentException) {
+                        return Response.status(Response.Status.NOT_FOUND).build();
+                    }
+                    return Response.status(Response.Status.INTERNAL_SERVER_ERROR).build();
+                });
+    }
+
     @GET
     @Operation(summary = "Search customers")
     @APIResponse(responseCode = "200", description = "Search results")
@@ -322,6 +366,27 @@ public class CustomerResource {
         public void setAccountStatus(String accountStatus) { this.accountStatus = accountStatus; }
         public String getNotes() { return notes; }
         public void setNotes(String notes) { this.notes = notes; }
+    }
+
+    public static class AssociatePartyRequest {
+        private String partyId;
+        public String getPartyId() { return partyId; }
+        public void setPartyId(String partyId) { this.partyId = partyId; }
+    }
+
+    public static class AssociatePartyResponse {
+        private final UUID customerId;
+        private final UUID partyId;
+        private final java.time.Instant associatedAt;
+
+        public AssociatePartyResponse(UUID customerId, UUID partyId, java.time.Instant associatedAt) {
+            this.customerId = customerId;
+            this.partyId = partyId;
+            this.associatedAt = associatedAt;
+        }
+        public UUID getCustomerId() { return customerId; }
+        public UUID getPartyId() { return partyId; }
+        public java.time.Instant getAssociatedAt() { return associatedAt; }
     }
 
     public static class AddContactRequest {
