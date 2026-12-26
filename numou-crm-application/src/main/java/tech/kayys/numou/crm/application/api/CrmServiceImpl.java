@@ -10,6 +10,7 @@ import tech.kayys.numou.crm.application.referral.*;
 import tech.kayys.numou.crm.application.territory.*;
 import tech.kayys.numou.crm.application.territoryassignment.*;
 import tech.kayys.numou.crm.domain.identifier.*;
+import tech.kayys.numou.crm.domain.model.CustomerPartyAssociation;
 import tech.kayys.numou.crm.domain.referral.Referral;
 import tech.kayys.numou.crm.domain.referral.ReferralId;
 import tech.kayys.numou.crm.domain.territory.Territory;
@@ -49,6 +50,7 @@ public final class CrmServiceImpl implements CrmService {
     private final UpdateCustomerHandler updateCustomerHandler;
     private final AddCustomerContactHandler addCustomerContactHandler;
     private final SearchCustomersQueryHandler searchCustomersQueryHandler;
+    private final AssociateCustomerWithPartyHandler associateCustomerWithPartyHandler;
 
     private final CreateOpportunityHandler createOpportunityHandler;
     private final GetOpportunityQueryHandler getOpportunityQueryHandler;
@@ -99,7 +101,8 @@ public final class CrmServiceImpl implements CrmService {
             RetireTerritoryHandler retireTerritoryHandler,
             SetTerritoryParentHandler setTerritoryParentHandler,
             CreateTerritoryAssignmentHandler createTerritoryAssignmentHandler,
-            EndTerritoryAssignmentHandler endTerritoryAssignmentHandler) {
+            EndTerritoryAssignmentHandler endTerritoryAssignmentHandler,
+            AssociateCustomerWithPartyHandler associateCustomerWithPartyHandler) {
         this.createLeadHandler = createLeadHandler;
         this.getLeadQueryHandler = getLeadQueryHandler;
         this.convertLeadHandler = convertLeadHandler;
@@ -127,6 +130,7 @@ public final class CrmServiceImpl implements CrmService {
         this.setTerritoryParentHandler = setTerritoryParentHandler;
         this.createTerritoryAssignmentHandler = createTerritoryAssignmentHandler;
         this.endTerritoryAssignmentHandler = endTerritoryAssignmentHandler;
+        this.associateCustomerWithPartyHandler = associateCustomerWithPartyHandler;
     }
 
     // ---------------------------------------------------------------- Leads
@@ -176,6 +180,12 @@ public final class CrmServiceImpl implements CrmService {
     @Override
     public CompletionStage<List<CustomerView>> searchCustomers(SearchCustomersQuery query) {
         return stage(searchCustomersQueryHandler.handle(query));
+    }
+
+    @Override
+    public CompletionStage<CustomerPartyAssociation> associateCustomerWithParty(
+            AssociateCustomerWithPartyCommand command) {
+        return stage(associateCustomerWithPartyHandler.handle(command));
     }
 
     // ---------------------------------------------------------- Opportunities
