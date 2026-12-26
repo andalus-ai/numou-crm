@@ -9,7 +9,6 @@ import tech.kayys.numou.crm.domain.model.CustomerPartyAssociation;
 import tech.kayys.numou.crm.domain.repository.CustomerPartyAssociationRepository;
 import tech.kayys.numou.crm.infrastructure.persistence.entity.CustomerEntity;
 import tech.kayys.numou.crm.infrastructure.persistence.entity.CustomerPartyAssociationEntity;
-import tech.kayys.numou.foundation.domain.tenant.TenantId;
 import tech.kayys.numou.ecosystem.domain.party.PartyId;
 
 import jakarta.enterprise.context.ApplicationScoped;
