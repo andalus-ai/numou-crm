@@ -6,6 +6,7 @@ Numou CRM is the CRM bounded context for tenant-scoped customer relationships, l
 
 - [Architecture and domain boundaries](docs/architecture/README.md)
 - [Customer relationship contract](docs/architecture/customer-relationship-contract.md)
+- [M7 customer domain audit](docs/architecture/customer-domain-audit-m7.md)
 - [Capability ownership matrix](docs/architecture/capability-matrix.md)
 - [Baseline audit findings](docs/architecture/audit-findings.md)
 - [Tenant isolation contract](docs/tenant-isolation-m1-contract.md)
