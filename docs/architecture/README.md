@@ -78,3 +78,8 @@ Each milestone should include:
 - dependency and Quarkus compatibility evidence;
 - operational documentation;
 - one coherent PR with actual CI results.
+
+
+## Customer domain audit
+
+- [M7 Customer Domain and Party Association Source Audit](customer-domain-audit-m7.md) records the verified source-level gaps in Party association wiring, lead conversion atomicity/idempotency, Customer aggregate mutation, and repository ownership semantics. It separates findings from runtime proof and defines the next implementation sequence.

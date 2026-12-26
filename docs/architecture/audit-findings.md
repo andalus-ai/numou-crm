@@ -73,3 +73,8 @@ Action: verify the parent/BOM's approved Quarkus 4.x alignment and run the full 
 - [ ] CI evidence recorded.
 
 Do not mark M0 fully complete until the remaining evidence items are satisfied.
+
+
+## M7 follow-up audit (2026-12-26)
+
+The M0 baseline above is historical. The focused [M7 Customer Domain and Party Association Source Audit](customer-domain-audit-m7.md) inspected the current source tree and confirmed that the Party association port/handler are not wired through an adapter and CRM composition root, and that lead conversion lacks a visible atomic/idempotent orchestration contract. Consult M7 before implementing customer identity or conversion changes. No runtime tests were run for M7.
