@@ -9,10 +9,8 @@ import org.junit.jupiter.api.Test;
 import tech.kayys.numou.crm.application.tenant.TenantScope;
 import tech.kayys.numou.crm.application.tenant.TenantScopeProvider;
 import tech.kayys.numou.crm.domain.identifier.CustomerId;
-import tech.kayys.numou.crm.domain.model.Customer;
 import tech.kayys.numou.crm.domain.model.CustomerPartyAssociation;
 import tech.kayys.numou.crm.infrastructure.persistence.entity.CustomerEntity;
-import tech.kayys.numou.foundation.domain.tenant.TenantId;
 import tech.kayys.numou.ecosystem.domain.party.PartyId;
 
 import javax.sql.DataSource;
