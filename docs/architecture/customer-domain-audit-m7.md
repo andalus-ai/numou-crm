@@ -144,3 +144,8 @@ Required next implementation:
 - Inspected CRM handler composition root and adapter recursive source tree.
 - Confirmed the inspected adapter tree has no CustomerPartyAssociation persistence entity/repository implementation.
 - No Maven build or test suite was executed.
+
+
+## M8 implementation follow-up
+
+M8 has added the missing tenant-scoped association entity/repository, migration V20, service/API composition, and PostgreSQL-backed tenant/cardinality tests. The association cardinality is now explicit: one Party may relate to multiple CRM customers in one tenant; one customer may have only one Party link in its tenant. The live Ecosystem lookup provider remains a host integration requirement and defaults to fail-closed behavior. See [M8 implementation record](customer-party-association-m8.md). The tests are included but their execution remains pending CI; M8 does not claim runtime validation.
