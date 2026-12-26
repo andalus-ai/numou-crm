@@ -4,6 +4,7 @@ import tech.kayys.numou.crm.domain.identifier.CustomerId;
 import tech.kayys.numou.crm.domain.model.CustomerPartyAssociation;
 import tech.kayys.numou.ecosystem.domain.party.PartyId;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.CompletionStage;
 
@@ -17,7 +18,7 @@ public interface CustomerPartyAssociationRepository {
 
     CompletionStage<Optional<CustomerPartyAssociation>> findByCustomerId(CustomerId customerId);
 
-    CompletionStage<Optional<CustomerPartyAssociation>> findByPartyId(PartyId partyId);
+    CompletionStage<List<CustomerPartyAssociation>> findByPartyId(PartyId partyId);
 
     CompletionStage<CustomerPartyAssociation> save(CustomerPartyAssociation association);
 }
