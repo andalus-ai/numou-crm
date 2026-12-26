@@ -6,6 +6,7 @@ import jakarta.inject.Inject;
 import tech.kayys.numou.crm.application.api.CrmService;
 import tech.kayys.numou.crm.application.api.CrmServiceImpl;
 import tech.kayys.numou.crm.application.customer.AddCustomerContactHandler;
+import tech.kayys.numou.crm.application.customer.AssociateCustomerWithPartyHandler;
 import tech.kayys.numou.crm.application.customer.CreateCustomerHandler;
 import tech.kayys.numou.crm.application.customer.GetCustomerQueryHandler;
 import tech.kayys.numou.crm.application.customer.SearchCustomersQueryHandler;
@@ -33,6 +34,8 @@ import tech.kayys.numou.crm.application.territory.UpdateTerritoryHandler;
 import tech.kayys.numou.crm.application.territoryassignment.CreateTerritoryAssignmentHandler;
 import tech.kayys.numou.crm.application.territoryassignment.EndTerritoryAssignmentHandler;
 import tech.kayys.numou.crm.domain.repository.CustomerRepository;
+import tech.kayys.numou.crm.domain.repository.CustomerPartyAssociationRepository;
+import tech.kayys.numou.ecosystem.application.port.PartyLookupPort;
 import tech.kayys.numou.crm.domain.repository.LeadRepository;
 import tech.kayys.numou.crm.domain.repository.OpportunityRepository;
 import tech.kayys.numou.crm.domain.repository.ReferralRepository;
@@ -57,6 +60,12 @@ public class CrmHandlerProducers {
 
     @Inject
     CustomerRepository customerRepository;
+
+    @Inject
+    CustomerPartyAssociationRepository customerPartyAssociationRepository;
+
+    @Inject
+    PartyLookupPort partyLookupPort;
 
     @Inject
     OpportunityRepository opportunityRepository;
@@ -111,6 +120,8 @@ public class CrmHandlerProducers {
                 new SetTerritoryParentHandler(territoryRepository, eventPublisher, unitOfWork),
 
                 new CreateTerritoryAssignmentHandler(territoryAssignmentRepository, eventPublisher, unitOfWork),
-                new EndTerritoryAssignmentHandler(territoryAssignmentRepository, eventPublisher, unitOfWork));
+                new EndTerritoryAssignmentHandler(territoryAssignmentRepository, eventPublisher, unitOfWork),
+                new AssociateCustomerWithPartyHandler(
+                        customerRepository, partyLookupPort, customerPartyAssociationRepository));
     }
 }
