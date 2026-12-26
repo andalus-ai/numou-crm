@@ -4,7 +4,7 @@ This matrix defines intended ownership. It is not a claim that every capability 
 
 | Capability | Current CRM evidence | Target ownership | Priority |
 |---|---|---|---|
-| Customer relationship | Customer aggregate, Party association, contacts/addresses | CRM relationship references Ecosystem Party; no duplicate canonical profile | P0 |
+| Customer relationship | Customer aggregate, Party association, contacts/addresses | CRM relationship references Ecosystem Party; no duplicate canonical profile; governed by the [customer relationship contract](customer-relationship-contract.md) | P0 |
 | Lead management | Lead aggregate, status, assignment, conversion | CRM | P1 |
 | Account management | Account aggregate and relationships | CRM relationships over Ecosystem Organization | P1 |
 | Opportunity/pipeline | Opportunity aggregate, stage, pipeline queries | CRM; shared Money for values | P1 |
