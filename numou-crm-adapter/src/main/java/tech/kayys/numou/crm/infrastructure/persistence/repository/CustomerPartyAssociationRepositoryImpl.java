@@ -14,7 +14,6 @@ import tech.kayys.numou.ecosystem.domain.party.PartyId;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
-import jakarta.persistence.PersistenceException;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -109,9 +108,12 @@ public class CustomerPartyAssociationRepositoryImpl implements CustomerPartyAsso
         return write.onFailure(PersistenceException.class).recoverWithUni(failure ->
                         Uni.createFrom().completionStage(findByCustomerId(association.customerId()))
                                 .flatMap(existing -> {
-                                    if (existing.isPresent()
-                                            && existing.get().partyId().equals(association.partyId())) {
-                                        return Uni.createFrom().item(existing.get());
+                                    if (existing.isPresent()) {
+                                        if (existing.get().partyId().equals(association.partyId())) {
+                                            return Uni.createFrom().item(existing.get());
+                                        }
+                                        return Uni.createFrom().failure(new IllegalStateException(
+                                                "Customer is already associated with a different Party", failure));
                                     }
                                     return Uni.createFrom().failure(failure);
                                 }))
