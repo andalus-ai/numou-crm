@@ -5,6 +5,7 @@ Numou CRM is the CRM bounded context for tenant-scoped customer relationships, l
 ## Architecture
 
 - [Architecture and domain boundaries](docs/architecture/README.md)
+- [Customer relationship contract](docs/architecture/customer-relationship-contract.md)
 - [Capability ownership matrix](docs/architecture/capability-matrix.md)
 - [Baseline audit findings](docs/architecture/audit-findings.md)
 - [Tenant isolation contract](docs/tenant-isolation-m1-contract.md)
@@ -22,6 +23,8 @@ Numou CRM is the CRM bounded context for tenant-scoped customer relationships, l
 ## Domain ownership
 
 CRM owns CRM-specific relationship and sales processes. Ecosystem remains the canonical owner of Party, Person, Organization, ContactPoint and Address. Finance owns Money and financial records; Identity owns authentication principals; Workflow, Messaging, History and Document remain shared capabilities.
+
+A CRM Customer is a tenant-scoped commercial relationship associated with a canonical Ecosystem Party, not a second customer identity master. Leads may exist before Party association; conversion must resolve identity explicitly and idempotently. See the customer relationship contract for invariants and migration guidance.
 
 ## Development
 
