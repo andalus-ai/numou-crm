@@ -78,3 +78,8 @@ Do not mark M0 fully complete until the remaining evidence items are satisfied.
 ## M7 follow-up audit (2026-12-26)
 
 The M0 baseline above is historical. The focused [M7 Customer Domain and Party Association Source Audit](customer-domain-audit-m7.md) inspected the current source tree and confirmed that the Party association port/handler are not wired through an adapter and CRM composition root, and that lead conversion lacks a visible atomic/idempotent orchestration contract. Consult M7 before implementing customer identity or conversion changes. No runtime tests were run for M7.
+
+
+## M8 follow-up (2026-12-26)
+
+M8 implements the Customer–Party persistence and composition path with tenant-scoped constraints and explicit many-customers-to-one-Party cardinality. The Ecosystem lookup contract is consumed through `PartyLookupPort`; absent a host implementation, a fail-closed default returns a configuration error. PostgreSQL-backed tests were added but not executed locally. See [M8 implementation record](customer-party-association-m8.md).
