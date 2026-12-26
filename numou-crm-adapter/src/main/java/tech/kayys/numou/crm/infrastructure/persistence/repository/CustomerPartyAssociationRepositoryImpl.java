@@ -105,7 +105,7 @@ public class CustomerPartyAssociationRepositoryImpl implements CustomerPartyAsso
         // A concurrent first association can race after the read. The unique
         // tenant/customer constraint is authoritative; re-read after rollback
         // so an identical concurrent request is idempotent.
-        return write.onFailure(PersistenceException.class).recoverWithUni(failure ->
+        return write.onFailure().recoverWithUni(failure ->
                         Uni.createFrom().completionStage(findByCustomerId(association.customerId()))
                                 .flatMap(existing -> {
                                     if (existing.isPresent()) {
