@@ -2,7 +2,7 @@ package tech.kayys.numou.crm.infrastructure.persistence.repository;
 
 import io.quarkus.hibernate.reactive.panache.Panache;
 import io.quarkus.test.junit.QuarkusTest;
-import io.quarkus.test.junit.mockito.InjectMock;
+import io.quarkus.test.InjectMock;
 import jakarta.inject.Inject;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -12,6 +12,7 @@ import tech.kayys.numou.crm.domain.identifier.CustomerId;
 import tech.kayys.numou.crm.domain.model.CustomerPartyAssociation;
 import tech.kayys.numou.crm.infrastructure.persistence.entity.CustomerEntity;
 import tech.kayys.numou.ecosystem.domain.party.PartyId;
+import tech.kayys.numou.foundation.domain.tenant.TenantId;
 
 import javax.sql.DataSource;
 import java.sql.Connection;
