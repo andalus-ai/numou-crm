@@ -7,7 +7,7 @@ import javax.sql.DataSource;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import io.quarkus.test.junit.QuarkusTest;
-import io.quarkus.test.junit.mockito.InjectMock;
+import io.quarkus.test.InjectMock;
 import tech.kayys.numou.crm.application.tenant.TenantScope;
 import tech.kayys.numou.crm.application.tenant.TenantScopeProvider;
 import tech.kayys.numou.crm.domain.event.AccountRelationshipCreated;
