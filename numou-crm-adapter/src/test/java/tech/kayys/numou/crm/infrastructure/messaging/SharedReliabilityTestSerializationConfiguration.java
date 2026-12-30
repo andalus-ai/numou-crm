@@ -1,31 +1,24 @@
 package tech.kayys.numou.crm.infrastructure.messaging;
 
 import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.enterprise.inject.Produces;
-import tools.jackson.databind.ObjectMapper;
+import jakarta.enterprise.event.Observes;
+import io.quarkus.runtime.StartupEvent;
 import tech.kayys.numou.crm.infrastructure.messaging.contract.CrmAccountRelationshipCreated;
+import tech.kayys.numou.crm.infrastructure.messaging.contract.CrmLeadConverted;
 import tech.kayys.numou.crm.infrastructure.messaging.contract.CrmReferralCreated;
 import tech.kayys.numou.reliability.adapter.json.EventTypeRegistry;
-import tech.kayys.numou.reliability.adapter.json.JsonEventSerializer;
 
 /**
- * Explicit event contract registration for the CRM adapter integration-test runtime.
- * Production hosts must register the same contracts in their platform event registry.
+ * Registers CRM integration contracts in the shared platform registry for
+ * adapter integration tests. The registry and serializer remain owned by the
+ * shared Reliability adapter; CRM only contributes its allowlisted schemas.
  */
 @ApplicationScoped
 public class SharedReliabilityTestSerializationConfiguration {
 
-    @Produces
-    @ApplicationScoped
-    EventTypeRegistry crmEventTypeRegistry() {
-        return new EventTypeRegistry()
-                .register("crm.account.relationship.created", CrmAccountRelationshipCreated.class)
-                .register("crm.referral.created", CrmReferralCreated.class);
-    }
-
-    @Produces
-    @ApplicationScoped
-    JsonEventSerializer crmJsonEventSerializer(ObjectMapper mapper, EventTypeRegistry registry) {
-        return new JsonEventSerializer(mapper, registry);
+    void registerCrmContracts(@Observes StartupEvent ignored, EventTypeRegistry registry) {
+        registry.register("crm.account.relationship.created", CrmAccountRelationshipCreated.class)
+                .register("crm.referral.created", CrmReferralCreated.class)
+                .register("crm.lead.converted", CrmLeadConverted.class);
     }
 }
