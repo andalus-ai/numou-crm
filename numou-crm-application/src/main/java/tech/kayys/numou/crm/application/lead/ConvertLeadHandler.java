@@ -13,6 +13,7 @@ import tech.kayys.numou.crm.domain.repository.LeadRepository;
 import tech.kayys.numou.crm.domain.valueobject.LeadStatus;
 import tech.kayys.numou.foundation.application.command.CommandHandler;
 import tech.kayys.numou.foundation.application.event.EventPublisher;
+import tech.kayys.numou.foundation.domain.event.DomainEvent;
 import tech.kayys.numou.foundation.application.transaction.UnitOfWork;
 
 import java.time.Instant;
@@ -106,10 +107,12 @@ public final class ConvertLeadHandler implements CommandHandler<ConvertLeadComma
                                     command.requestFingerprint(),
                                     Instant.now());
                             return Uni.createFrom().completionStage(conversionRepository.save(outcome))
-                                    .flatMap(saved -> eventPublisher.publish(List.of(
-                                                    LeadConverted.of(command.leadId().getValue(),
-                                                            savedCustomer.getId().getValue())))
-                                            .replaceWith(savedCustomer.getId()));
+                                    .flatMap(saved -> {
+                                        DomainEvent event = LeadConverted.of(
+                                                command.leadId().getValue(), savedCustomer.getId().getValue());
+                                        return eventPublisher.publish(List.of(event))
+                                                .replaceWith(savedCustomer.getId());
+                                    });
                         }));
     }
 
@@ -132,7 +135,7 @@ public final class ConvertLeadHandler implements CommandHandler<ConvertLeadComma
 
         Customer customer = Customer.create(
                 customerId, customerNumber(customerId), companyName,
-                lead.getEmail(), command.currencyCode());
+                lead.getEmail(), command.currencyCode().trim().toUpperCase(java.util.Locale.ROOT));
         customer.setFirstName(lead.getFirstName());
         customer.setLastName(lead.getLastName());
         customer.setPhone(lead.getPhone());
