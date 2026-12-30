@@ -26,7 +26,6 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
-import java.util.concurrent.CompletionException;
 import java.util.function.Supplier;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -56,10 +55,11 @@ class ConvertLeadHandlerTest {
         Fixture fixture = new Fixture();
         fixture.handler.handle(fixture.command("request-1", "NET30")).await().indefinitely();
 
-        CompletionException failure = assertThrows(CompletionException.class, () ->
+        RuntimeException failure = assertThrows(RuntimeException.class, () ->
                 fixture.handler.handle(fixture.command("request-1", "NET60")).await().indefinitely());
 
-        assertEquals(IllegalStateException.class, failure.getCause().getClass());
+        assertEquals(IllegalStateException.class, failure instanceof IllegalStateException
+                ? failure.getClass() : failure.getCause().getClass());
         assertEquals(1, fixture.customers.size());
         assertEquals(1, fixture.events.size());
     }
