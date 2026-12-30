@@ -20,6 +20,7 @@ Date: 2026-12-30
 - V21 enforces unique `(tenant_id, idempotency_key)` and `(tenant_id, lead_id)`, plus composite tenant-safe foreign keys to the Lead and Customer rows.
 - Reworked `ConvertLeadHandler` to execute inside the shared Foundation `UnitOfWork`.
 - The handler writes the Customer, transitions and saves the Lead, persists the conversion outcome, and appends `crm.lead.converted` to the configured EventPublisher/outbox before transaction commit.
+- Added the versioned `CrmLeadConverted` integration contract and explicit mapping in `CrmBusinessEventMapper`, so the optional shared Reliability outbox provider accepts this event rather than rejecting it as an unknown schema.
 - Unique constraints arbitrate concurrent requests. A losing transaction rolls back; after rollback the handler resolves a committed replay or returns a conflict for a second key.
 - The REST endpoint requires an `Idempotency-Key` header (1–200 characters). The request fingerprint prevents one key being reused with a changed lead/currency/payment-terms/credit-limit payload.
 - The command builder retains a deterministic lead-scoped fallback for existing internal callers; external REST clients must provide the header.
