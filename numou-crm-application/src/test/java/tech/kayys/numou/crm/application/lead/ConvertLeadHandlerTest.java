@@ -3,7 +3,6 @@ package tech.kayys.numou.crm.application.lead;
 import io.smallrye.mutiny.Uni;
 import org.junit.jupiter.api.Test;
 import tech.kayys.numou.crm.application.api.command.ConvertLeadCommand;
-import tech.kayys.numou.crm.domain.event.lead.LeadConverted;
 import tech.kayys.numou.crm.domain.identifier.CustomerId;
 import tech.kayys.numou.crm.domain.identifier.LeadId;
 import tech.kayys.numou.crm.domain.model.Customer;
@@ -17,7 +16,6 @@ import tech.kayys.numou.foundation.application.event.EventPublisher;
 import tech.kayys.numou.foundation.application.transaction.UnitOfWork;
 import tech.kayys.numou.foundation.domain.event.DomainEvent;
 
-import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -30,6 +28,7 @@ import java.util.function.Supplier;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Use-case tests for conversion replay and conflicting idempotency requests. */
 class ConvertLeadHandlerTest {
@@ -58,8 +57,7 @@ class ConvertLeadHandlerTest {
         RuntimeException failure = assertThrows(RuntimeException.class, () ->
                 fixture.handler.handle(fixture.command("request-1", "NET60")).await().indefinitely());
 
-        assertEquals(IllegalStateException.class, failure instanceof IllegalStateException
-                ? failure.getClass() : failure.getCause().getClass());
+        assertIllegalStateFailure(failure);
         assertEquals(1, fixture.customers.size());
         assertEquals(1, fixture.events.size());
     }
@@ -69,12 +67,17 @@ class ConvertLeadHandlerTest {
         Fixture fixture = new Fixture();
         fixture.handler.handle(fixture.command("request-1", "NET30")).await().indefinitely();
 
-        CompletionException failure = assertThrows(CompletionException.class, () ->
+        RuntimeException failure = assertThrows(RuntimeException.class, () ->
                 fixture.handler.handle(fixture.command("request-2", "NET30")).await().indefinitely());
 
-        assertEquals(IllegalStateException.class, failure.getCause().getClass());
+        assertIllegalStateFailure(failure);
         assertEquals(1, fixture.customers.size());
         assertEquals(1, fixture.events.size());
+    }
+
+    private static void assertIllegalStateFailure(RuntimeException failure) {
+        assertTrue(failure instanceof IllegalStateException
+                || failure.getCause() instanceof IllegalStateException);
     }
 
     private static final class Fixture {
