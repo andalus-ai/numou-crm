@@ -79,7 +79,12 @@ public final class ConvertLeadHandler implements CommandHandler<ConvertLeadComma
                             if (existing.isPresent()) {
                                 return replayOrReject(existing.get(), command);
                             }
-                            return Uni.createFrom().failure(failure);
+                            return Uni.createFrom().completionStage(
+                                            conversionRepository.findByLeadId(command.leadId()))
+                                    .flatMap(byLead -> byLead.isPresent()
+                                            ? Uni.createFrom().<CustomerId>failure(new IllegalStateException(
+                                                    "Lead has already been converted by a concurrent request", failure))
+                                            : Uni.createFrom().<CustomerId>failure(failure));
                         }));
     }
 
