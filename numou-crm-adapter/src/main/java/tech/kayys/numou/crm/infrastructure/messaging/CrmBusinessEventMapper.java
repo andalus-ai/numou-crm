@@ -1,8 +1,10 @@
 package tech.kayys.numou.crm.infrastructure.messaging;
 
 import tech.kayys.numou.crm.domain.event.AccountRelationshipCreated;
+import tech.kayys.numou.crm.domain.event.lead.LeadConverted;
 import tech.kayys.numou.crm.domain.event.referral.ReferralCreated;
 import tech.kayys.numou.crm.infrastructure.messaging.contract.CrmAccountRelationshipCreated;
+import tech.kayys.numou.crm.infrastructure.messaging.contract.CrmLeadConverted;
 import tech.kayys.numou.crm.infrastructure.messaging.contract.CrmReferralCreated;
 import tech.kayys.numou.event.domain.BusinessEvent;
 import tech.kayys.numou.event.domain.EventEnvelope;
@@ -22,6 +24,12 @@ final class CrmBusinessEventMapper {
     }
 
     static EventEnvelope<? extends BusinessEvent> toEnvelope(DomainEvent event, UUID tenantId) {
+        if (event instanceof LeadConverted lead) {
+            var payload = new CrmLeadConverted(
+                    lead.eventId(), lead.occurredAt(), lead.leadId(),
+                    lead.customerId(), lead.timestampMillis());
+            return EventEnvelope.of(metadata(lead.eventId(), lead.occurredAt(), tenantId), payload);
+        }
         if (event instanceof ReferralCreated referral) {
             var payload = new CrmReferralCreated(
                     referral.eventId(), referral.occurredAt(), referral.referralId(),
