@@ -92,10 +92,17 @@ public class LeadResource {
     @Path("/{id}/convert")
     @Operation(summary = "Convert lead to customer")
     @APIResponse(responseCode = "200", description = "Lead converted")
-    @APIResponse(responseCode = "400", description = "Invalid conversion")
+    @APIResponse(responseCode = "400", description = "Invalid conversion or missing Idempotency-Key")
+    @APIResponse(responseCode = "409", description = "Lead already converted or idempotency key reused with different input")
     public CompletionStage<Response> convertLead(
             @PathParam("id") UUID id,
+            @HeaderParam("Idempotency-Key") String idempotencyKey,
             @Valid ConvertLeadRequest request) {
+        if (idempotencyKey == null || idempotencyKey.isBlank() || idempotencyKey.length() > 200) {
+            return java.util.concurrent.CompletableFuture.completedFuture(
+                    Response.status(Response.Status.BAD_REQUEST)
+                            .entity("Idempotency-Key header must contain 1 to 200 characters").build());
+        }
         LeadId leadId = LeadId.of(id);
 
         ConvertLeadCommand command = ConvertLeadCommand.builder()
@@ -103,6 +110,7 @@ public class LeadResource {
             .currencyCode(request.getCurrencyCode() != null ? request.getCurrencyCode() : "USD")
             .paymentTerms(request.getPaymentTerms())
             .creditLimit(request.getCreditLimit())
+            .idempotencyKey(idempotencyKey)
             .build();
 
         return crmService.convertLead(command)
