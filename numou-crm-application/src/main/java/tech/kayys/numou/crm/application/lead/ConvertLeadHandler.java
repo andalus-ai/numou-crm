@@ -140,9 +140,13 @@ public final class ConvertLeadHandler implements CommandHandler<ConvertLeadComma
         customer.setLastName(lead.getLastName());
         customer.setPhone(lead.getPhone());
         customer.setIndustry(lead.getIndustry());
-        customer.setPaymentTerms(command.paymentTerms());
-        customer.setCreditLimit(command.creditLimit());
+        customer.setPaymentTerms(normalizeOptional(command.paymentTerms()));
+        customer.setCreditLimit(normalizeOptional(command.creditLimit()));
         return customer;
+    }
+
+    private static String normalizeOptional(String value) {
+        return value == null || value.isBlank() ? null : value.trim();
     }
 
     private static String customerNumber(CustomerId customerId) {
