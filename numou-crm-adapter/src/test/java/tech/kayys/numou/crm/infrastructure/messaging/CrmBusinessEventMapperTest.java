@@ -2,8 +2,10 @@ package tech.kayys.numou.crm.infrastructure.messaging;
 
 import org.junit.jupiter.api.Test;
 import tech.kayys.numou.crm.domain.event.AccountRelationshipCreated;
+import tech.kayys.numou.crm.domain.event.lead.LeadConverted;
 import tech.kayys.numou.crm.domain.event.referral.ReferralCreated;
 import tech.kayys.numou.crm.infrastructure.messaging.contract.CrmAccountRelationshipCreated;
+import tech.kayys.numou.crm.infrastructure.messaging.contract.CrmLeadConverted;
 import tech.kayys.numou.crm.infrastructure.messaging.contract.CrmReferralCreated;
 import tech.kayys.numou.event.domain.EventEnvelope;
 import tech.kayys.numou.event.domain.identifier.EventId;
@@ -64,4 +66,26 @@ class CrmBusinessEventMapperTest {
         assertEquals(source.eventId(), ((CrmAccountRelationshipCreated) envelope.payload()).eventId());
         assertEquals(source.relationshipId(), ((CrmAccountRelationshipCreated) envelope.payload()).relationshipId());
     }
+    @Test
+    void leadConversionMappingUsesStableVersionedContract() {
+        UUID eventId = UUID.randomUUID();
+        UUID leadId = UUID.randomUUID();
+        UUID customerId = UUID.randomUUID();
+        UUID tenantId = UUID.randomUUID();
+        Instant occurredAt = Instant.parse("2026-12-30T03:00:00Z");
+        LeadConverted source = new LeadConverted(
+                eventId, occurredAt, leadId, customerId, occurredAt.toEpochMilli());
+
+        EventEnvelope<?> envelope = CrmBusinessEventMapper.toEnvelope(source, tenantId);
+
+        assertEquals(EventId.of(eventId), envelope.metadata().eventId());
+        assertEquals(tenantId, envelope.metadata().tenantId());
+        assertEquals(occurredAt.toString(), envelope.metadata().occurredAt());
+        assertEquals("crm.lead.converted", envelope.eventType());
+        assertEquals(EventVersion.V1, envelope.envelopeVersion());
+        CrmLeadConverted payload = (CrmLeadConverted) envelope.payload();
+        assertEquals(leadId, payload.leadId());
+        assertEquals(customerId, payload.customerId());
+    }
+
 }

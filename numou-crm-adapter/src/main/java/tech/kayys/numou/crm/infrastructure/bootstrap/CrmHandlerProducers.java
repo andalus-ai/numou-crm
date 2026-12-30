@@ -37,6 +37,7 @@ import tech.kayys.numou.crm.domain.repository.CustomerRepository;
 import tech.kayys.numou.crm.domain.repository.CustomerPartyAssociationRepository;
 import tech.kayys.numou.ecosystem.application.port.PartyLookupPort;
 import tech.kayys.numou.crm.domain.repository.LeadRepository;
+import tech.kayys.numou.crm.domain.repository.LeadConversionRepository;
 import tech.kayys.numou.crm.domain.repository.OpportunityRepository;
 import tech.kayys.numou.crm.domain.repository.ReferralRepository;
 import tech.kayys.numou.crm.domain.repository.TerritoryAssignmentRepository;
@@ -60,6 +61,9 @@ public class CrmHandlerProducers {
 
     @Inject
     CustomerRepository customerRepository;
+
+    @Inject
+    LeadConversionRepository leadConversionRepository;
 
     @Inject
     CustomerPartyAssociationRepository customerPartyAssociationRepository;
@@ -91,7 +95,7 @@ public class CrmHandlerProducers {
         return new CrmServiceImpl(
                 new CreateLeadHandler(leadRepository),
                 new GetLeadQueryHandler(leadRepository),
-                new ConvertLeadHandler(leadRepository, customerRepository),
+                new ConvertLeadHandler(leadRepository, customerRepository, leadConversionRepository, eventPublisher, unitOfWork),
                 new SearchLeadsQueryHandler(leadRepository),
 
                 new CreateCustomerHandler(customerRepository),

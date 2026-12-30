@@ -88,3 +88,8 @@ Each milestone should include:
 ## Customer–Party association
 
 - [M8 implementation record](customer-party-association-m8.md) documents the tenant-safe persistence model, explicit cardinality, service/API wiring, and the fail-closed host integration requirement for Ecosystem Party lookup.
+
+
+## Lead conversion reliability
+
+- [M9 atomic and idempotent lead conversion](atomic-lead-conversion-m9.md) defines the tenant-scoped conversion ledger, transaction boundary, idempotency behavior, and explicit Party association boundary.
