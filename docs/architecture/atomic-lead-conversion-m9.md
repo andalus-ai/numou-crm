@@ -34,3 +34,7 @@ Conversion creates a CRM commercial relationship only. It does not infer canonic
 - Added PostgreSQL-backed tests for tenant-scoped reads, unique lead conversion, and rollback of the conversion outcome when the enclosing transaction fails.
 - CI must validate Maven compilation, Flyway V21 and PostgreSQL integration tests.
 - No test pass is claimed until the GitHub Actions run completes successfully.
+
+## Existing converted leads
+
+V21 does not infer or backfill conversion outcomes for leads already marked `CONVERTED` before deployment. Those rows may have been created under the previous non-atomic flow and cannot safely be matched to a Customer by email, name or company. Before enabling strict retry semantics in an existing production tenant, reconcile historical converted leads against known Customer records and populate an audited conversion ledger, or explicitly classify them as legacy/unreconciled. Do not run an automatic fuzzy match.
